@@ -1885,6 +1885,18 @@ body.join-b #pk-faq .sec.fq2{padding-bottom:clamp(54px,8vw,104px)}
 #stk{pointer-events:none!important}
 #stk.on .stk-main,#stk.on .stk-call{pointer-events:auto}
 #stk.on.open .stk-menu a{pointer-events:auto}
+
+/* doctors: the bio panel is always open on desktop (first doctor by default), so nothing below moves */
+@media(min-width:900px){
+  .dgrid.t-b:has(.dcard.on) .dcard:not(.on) .ph img{opacity:1}
+  .dgrid.t-b .dcard.on .more{visibility:hidden}
+  .dbio:not([hidden]){align-items:start;align-content:start}
+}
+/* spacing: where two sections share the same ground, one gap instead of two stacked paddings */
+#pk-results .sec,#pk-designer .sec,#pk-visit .sec{padding-bottom:0!important}
+#pk-reviews .sec,#pk-visit .sec,#pk-faq .sec.fq2{padding-top:clamp(40px,6.4vw,92px)!important}
+#pk-reviews .sec{padding-bottom:clamp(52px,6.4vw,92px)!important}
+body.join-b #pk-faq .sec.fq2{padding-bottom:clamp(52px,6.4vw,92px)}
 </style>
 <div id="app"></div><footer class="lf"><div class="in"><span>© 2026 Austin Lifetime Dental LLLP · 2206 W Parmer Ln, Austin, TX 78727</span><span class="lfl"><a href="https://www.lifetimedental.com/privacy-policy/" data-legal="Privacy Policy">Privacy Policy</a><a href="https://www.lifetimedental.com/terms-of-use-terms-of-service/" data-legal="Terms of Use">Terms of Use</a></span></div></footer><div id="intro" aria-hidden="true"><div class="ib"><img class="lw" src="a/logo-white.png" alt=""><i class="ln"></i></div></div>
 <div class="fab"><a class="bk" href="#pk-form" aria-label="Book a visit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></a><a class="tl3" href="tel:5128351924" aria-label="Call (512) 835-1924"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.500a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg></a></div>
@@ -2374,7 +2386,7 @@ const S3 = [
     v: [
       { name: 'Doctor cards with a short bio', d: 'Photo with a glass name plate and two lines about each doctor underneath. Swipe on phones.',
         html: () => `<div class="sec"><div class="in">${head('The Parmer Lane team', 'Meet', 'our team')}<div class="dgrid t-b">${DOCS.map(d => `<article class="dcard"><div class="ph">${img(d[3], d[0], 'cover', 'style="object-position:50% 14%"')}<div class="glass nm"><h3>${d[0]}</h3><p>${d[1]}</p></div></div><p class="sl">${d[2]} <span class="more">More <i aria-hidden="true">+</i></span></p><p class="bio">${d[4] || d[2]}</p></article>`).join('')}</div><div class="dbio" hidden aria-live="polite"></div><div class="dots"></div></div></div>`,
-        init: el => { railInit(el, '.dgrid'); const pn = el.querySelector('.dbio'), cs = [...el.querySelectorAll('.dcard')]; cs.forEach(c => { c.tabIndex = 0; const go = () => { if (!matchMedia('(min-width:900px)').matches) return; const was = c.classList.contains('on'); cs.forEach(x => x.classList.remove('on')); if (was) { pn.hidden = true; return; } c.classList.add('on'); pn.innerHTML = `<h3>${c.querySelector('h3').textContent}</h3><p>${c.querySelector('.bio').textContent}</p>`; pn.hidden = false; pn.classList.remove('sw'); void pn.offsetWidth; pn.classList.add('sw'); }; c.addEventListener('click', go); c.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } }); }); } },
+        init: el => { railInit(el, '.dgrid'); const pn = el.querySelector('.dbio'), cs = [...el.querySelectorAll('.dcard')]; cs.forEach(c => { c.tabIndex = 0; const go = () => { if (!matchMedia('(min-width:900px)').matches) return; if (c.classList.contains('on')) return; cs.forEach(x => x.classList.remove('on')); c.classList.add('on'); pn.innerHTML = `<h3>${c.querySelector('h3').textContent}</h3><p>${c.querySelector('.bio').textContent}</p>`; pn.hidden = false; pn.classList.remove('sw'); void pn.offsetWidth; pn.classList.add('sw'); }; c.addEventListener('click', go); c.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } }); }); const html = c => `<h3>${c.querySelector('h3').textContent}</h3><p>${c.querySelector('.bio').textContent}</p>`; const fit = () => { if (!matchMedia('(min-width:900px)').matches) { pn.hidden = true; cs.forEach(x => x.classList.remove('on')); return; } const cur = cs.find(x => x.classList.contains('on')) || cs[0]; pn.hidden = false; pn.classList.remove('sw'); pn.style.minHeight = ''; let h = 0; cs.forEach(x => { pn.innerHTML = html(x); h = Math.max(h, pn.offsetHeight); }); pn.innerHTML = html(cur); pn.style.minHeight = h + 'px'; cur.classList.add('on'); }; fit(); addEventListener('resize', fit); if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit); } },
       { name: 'Team photo with three statements (IGOR)', d: 'Like IGOR’s “About”: big photo on one side, three plain statements on the other.',
         html: () => `<div class="sec"><div class="in">${head('', 'About', '')}<div class="about"><div>
           <div class="blk"><h3>Who we are</h3><p>A locally owned practice. For 30 years, Austin Lifetime Dental has cared for families across our community.</p></div>
