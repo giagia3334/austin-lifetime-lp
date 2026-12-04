@@ -2817,7 +2817,7 @@ function stickyInit() {
   document.addEventListener('click', e => { if (s.classList.contains('open') && !e.target.closest('.stk-main')) { s.classList.remove('open'); main.setAttribute('aria-expanded', 'false'); } });
   /* appears the first time the Before and after section scrolls in, then stays (phone: steps aside only at the bottom form) */
   const form = document.querySelector('#pk-form .fbox') || document.querySelector('#pk-form'), first = document.querySelector('#pk-results'); let shown = false;
-  const upd = () => { if (!shown && first && first.getBoundingClientRect().top < innerHeight * .75) shown = true; const r = form ? form.getBoundingClientRect() : null; const nearForm = r && r.top < innerHeight * .8; s.classList.toggle('on', shown && !nearForm); };
+  const upd = () => { if (!shown && first && first.getBoundingClientRect().top < innerHeight * .75) shown = true; const r = form ? form.getBoundingClientRect() : null; const nearForm = r && r.top < innerHeight * .8; const hb = innerWidth <= 640 && document.querySelector('.hv-b'), overHero = hb && hb.getBoundingClientRect().bottom > 0; if (overHero) s.classList.remove('open'); s.classList.toggle('on', shown && !nearForm && !overHero); };
   addEventListener('scroll', upd, { passive: true }); addEventListener('resize', upd); upd();
 }
 
